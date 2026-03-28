@@ -1,0 +1,41 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ "master", "main" ]
+  pull_request:
+    branches: [ "master", "main" ]
+
+jobs:
+  build-api:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore dependencies
+      run: dotnet restore BadMonkey/Api/Api.csproj
+    - name: Build
+      run: dotnet build BadMonkey/Api/Api.csproj --no-restore
+    # - name: Test
+    #   run: dotnet test BadMonkey/Api/Api.csproj --no-build --verbosity normal
+
+  build-client:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22.x
+    - name: Install dependencies
+      working-directory: ./BadMonkey/ClientApp
+      run: npm install
+    - name: Lint
+      working-directory: ./BadMonkey/ClientApp
+      run: npm run lint
+    - name: Build
+      working-directory: ./BadMonkey/ClientApp
+      run: npm run build
